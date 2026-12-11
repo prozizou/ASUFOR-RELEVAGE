@@ -2,7 +2,7 @@ import globals from 'globals';
 
 export default [
     {
-        ignores: ['node_modules/**', 'icons/**'],
+        ignores: ['node_modules/**', 'icons/**', 'monitor.js'],
     },
     {
         files: ['JS/**/*.js', 'sw.js'],

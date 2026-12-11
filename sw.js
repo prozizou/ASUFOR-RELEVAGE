@@ -1,13 +1,14 @@
 // ✅ sw.js — placé à la RACINE du projet (même niveau qu'index.html)
 // Les chemins doivent refléter la vraie structure : JS/ pour les scripts, icons/ pour les images
 
-const CACHE_NAME = 'asufor-v13.10.0';
+const CACHE_NAME = 'asufor-v13.11.0';
 
 const urlsToCache = [
   'index.html',
   'style.css',
   'offline.html',
   'manifest.json',
+  'monitor.js',
   // ✅ Chemin correct : sous-dossier JS/
   'JS/main.js',
   'JS/firebase.js',

@@ -28,13 +28,24 @@ export function loadClientsData(agentId) {
     detachListener();
     renderSkeletons(6);
     loadCachedClients(agentId);
-    state.activeQueryRef = db.ref(compteursBasePath()).orderByChild('agent_id').equalTo(agentId);
+    const basePath = compteursBasePath();
+    state.activeQueryRef = db.ref(basePath).orderByChild('agent_id').equalTo(agentId);
+    // Suivi technique (monitor.js) : durée de la première réception de la tournée.
+    const started = Date.now();
+    let measured = false;
+    const reportLoad = (error) => {
+        if (measured) return;
+        measured = true;
+        try { window.AsuforMonitor?.timing('Chargement de la tournée', Date.now() - started, { path: basePath, error }); } catch { /* jamais bloquant */ }
+    };
     state.activeCallback = state.activeQueryRef.on('value',
         (snapshot) => {
+            reportLoad(null);
             processSnapshot(snapshot);
             cacheClientsData(agentId, snapshot.val());
         },
         (error) => {
+            reportLoad(error);
             // Listener annulé par Firebase : la liste en cache reste affichée.
             console.error('Erreur chargement clients:', error);
             state.activeQueryRef = null;

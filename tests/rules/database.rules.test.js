@@ -202,5 +202,15 @@ describe.skipIf(!EMULATOR)('database.rules.json — agents terrain', () => {
             const db = env.authenticatedContext('secA').database();
             await assertSucceeds(db.ref(`Asufor/${FA}/compteurs/c3`).update({ last_index: 150 }));
         });
+
+        it('abonnement : le super-admin marque un mois payé, un agent ne lit ni n\'écrit rien', async () => {
+            const superDb = env.authenticatedContext('super', { email: 'prozizou298@gmail.com' }).database();
+            await assertSucceeds(superDb.ref(`Asufor/${FA}/abonnement/2026-12`).set(true));
+            await assertSucceeds(superDb.ref(`Asufor/${FA}/abonnement/2026-12`).set(false));
+            const db = agentDb();
+            await assertFails(db.ref(`Asufor/${FA}/abonnement/2026-12`).once('value'));
+            await assertFails(db.ref(`Asufor/${FA}/abonnement/2026-11`).set(false));
+            await assertFails(db.ref(`Asufor/${FA}/abonnement/2026-12`).set(true));
+        });
     });
 });

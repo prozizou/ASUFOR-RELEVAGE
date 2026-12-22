@@ -153,7 +153,9 @@
             if (dur != null) ev.dur = dur;
             if (extra.path) ev.path = trunc(extra.path, 200);
             if (extra.stack) ev.stack = trunc(extra.stack, 2000);
-            try { if (root.navigator) ev.ua = trunc(root.navigator.userAgent, 200); } catch (_) {}
+            // v110 : contexte d'ouverture en tête (application installée ou onglet du navigateur, adresse du site) :
+            // deux contextes ont chacun leurs copies locales et leur version ; le Suivi doit pouvoir les distinguer.
+            try { if (root.navigator) ev.ua = trunc(openContext() + root.navigator.userAgent, 200); } catch (_) {}
             try { var cn = root.navigator && root.navigator.connection; if (cn && cn.effectiveType) ev.net = trunc(cn.effectiveType, 20); } catch (_) {}
             ev._k = key;
             ev._id = eventId(ev.ts);
@@ -340,22 +342,77 @@
             };
         }
 
+        // v116 (Suivi : « Interface gelée 4,5 s » pendant les deux confirmations de la réinitialisation) : le temps
+        // passé dans une fenêtre alert/confirm/prompt est l'attente de l'utilisateur, pas un blocage. Le navigateur
+        // le compte dans la tâche en cours : il est retiré de la durée mesurée.
+        var dialogs = [];
+        var pnow = function () { return root.performance && root.performance.now ? root.performance.now() : now(); };
+        ['alert', 'confirm', 'prompt'].forEach(function (name) {
+            var orig = root[name];
+            if (typeof orig !== 'function' || orig.__asuforDialog) return;
+            var wrapped = function () {
+                var start = pnow();
+                try { return orig.apply(this, arguments); }
+                finally { dialogs.push([start, pnow()]); if (dialogs.length > 20) dialogs.shift(); }
+            };
+            wrapped.__asuforDialog = true;
+            try { root[name] = wrapped; } catch (_) {}
+        });
+        var dialogTime = function (start, end) {
+            var t = 0;
+            dialogs.forEach(function (d) { var a = Math.max(start, d[0]), b = Math.min(end, d[1]); if (b > a) t += b - a; });
+            return t;
+        };
+
+        // v118 : dernière action de l'utilisateur avant un blocage (bouton touché, saisie, choix, défilement,
+        // ouverture de la page), envoyée avec le blocage pour savoir QUELLE action est lente. Jamais le contenu
+        // d'une saisie : seulement le nom du champ.
+        var lastAction = { label: 'ouverture de la page', at: 0 };
+        var clip = function (t) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > 40 ? t.slice(0, 39) + '…' : t; };
+        var fieldName = function (n) {
+            return clip((n.getAttribute && (n.getAttribute('aria-label') || n.getAttribute('placeholder') || n.getAttribute('name'))) || n.id || (n.tagName || '').toLowerCase());
+        };
+        var describeTap = function (target) {
+            var n = target && target.closest ? target.closest('button, a, [role="button"], [data-action], select, input, textarea, label, summary') : null;
+            if (!n) return null;
+            var tag = (n.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'select' || tag === 'textarea') return null;   // saisie / choix : voir plus bas
+            var text = clip(n.getAttribute('aria-label') || n.textContent || n.getAttribute('title') || '');
+            var act = n.getAttribute('data-action');
+            return 'appui « ' + (text || act || n.id || tag) + ' »' + (act && text && act !== text ? ' [' + clip(act) + ']' : '');
+        };
+        var setAction = function (label) { if (label) { lastAction.label = label; lastAction.at = pnow(); } };
+        if (root.document && root.document.addEventListener) {
+            root.document.addEventListener('click', function (e) { try { setAction(describeTap(e.target)); } catch (_) {} }, true);
+            root.document.addEventListener('input', function (e) { try { setAction('saisie « ' + fieldName(e.target) + ' »'); } catch (_) {} }, true);
+            root.document.addEventListener('change', function (e) {
+                try { var t = e.target; if (t && /^(select|input)$/i.test(t.tagName || '') && t.type !== 'text' && t.type !== 'search') setAction('choix « ' + fieldName(t) + ' »'); } catch (_) {}
+            }, true);
+            root.document.addEventListener('scroll', function () { lastAction.label = 'défilement'; lastAction.at = pnow(); }, { capture: true, passive: true });
+            root.document.addEventListener('visibilitychange', function () { if (root.document.visibilityState === 'visible') setAction('retour sur la page'); });
+        }
+        var actionBefore = function (startP) {
+            var ago = (startP == null ? pnow() : startP) - lastAction.at;
+            var when = ago < 1000 ? 'juste avant' : ago < 5000 ? '1 à 5 s avant' : ago < 30000 ? '5 à 30 s avant' : 'plus de 30 s avant';
+            return 'Après : ' + lastAction.label + ' (' + when + ')';
+        };
+
         // Blocages de l'interface : tâches longues (Chrome/Android), sinon dérive d'un minuteur.
         var longTasks = false;
         try {
             if (root.PerformanceObserver && (root.PerformanceObserver.supportedEntryTypes || []).indexOf('longtask') >= 0) {
                 new root.PerformanceObserver(function (list) {
-                    list.getEntries().forEach(function (e) { lag(e.duration); });
+                    list.getEntries().forEach(function (e) { lag(e.duration - dialogTime(e.startTime, e.startTime + e.duration), actionBefore(e.startTime)); });
                 }).observe({ type: 'longtask', buffered: true });
                 longTasks = true;
             }
         } catch (_) {}
         if (!longTasks) {
-            var last = now();
+            var last = now(), lastP = pnow();
             setInterval(function () {
-                var t = now(), drift = t - last - 1000;
-                last = t;
-                if (root.document && root.document.visibilityState === 'visible' && drift >= Math.max(CFG.lagMs, 700)) lag(drift);
+                var t = now(), p = pnow(), drift = t - last - 1000 - dialogTime(lastP, p);
+                last = t; lastP = p;
+                if (root.document && root.document.visibilityState === 'visible' && drift >= Math.max(CFG.lagMs, 700)) lag(drift, actionBefore(p - drift - 1000));
             }, 1000);
         }
 
@@ -389,10 +446,19 @@
         });
     }
 
-    function lag(ms) {
+    function lag(ms, action) {
         if (!(ms >= CFG.lagMs)) return;
-        if (ms >= CFG.freezeMs) record('freeze', 'Interface gelée (≥ ' + Math.round(CFG.freezeMs / 1000) + ' s)', { dur: ms });
-        else record('lag', 'Interface bloquée (≥ ' + CFG.lagMs + ' ms)', { dur: ms });
+        // v118 : l'action qui a précédé le blocage voyage dans « path » (champ déjà autorisé par les règles).
+        if (ms >= CFG.freezeMs) record('freeze', 'Interface gelée (≥ ' + Math.round(CFG.freezeMs / 1000) + ' s)', { dur: ms, path: action });
+        else record('lag', 'Interface bloquée (≥ ' + CFG.lagMs + ' ms)', { dur: ms, path: action });
+    }
+
+    function openContext() {
+        var mode = 'navigateur';
+        try { if ((root.matchMedia && root.matchMedia('(display-mode: standalone)').matches) || (root.navigator && root.navigator.standalone)) mode = 'appli'; } catch (_) {}
+        var host = '';
+        try { host = String((root.location && root.location.host) || ''); } catch (_) {}
+        return '[' + mode + (host ? ' ' + host : '') + '] ';
     }
 
     // Version installée : nom du cache du service worker (asufor-cache-v90, asufor-v13.10.0…).
@@ -400,7 +466,10 @@
         if (version || !root.caches || !root.caches.keys) return;
         try {
             root.caches.keys().then(function (keys) {
-                var v = (keys || []).filter(function (k) { return /^asufor-(cache-)?v/.test(k); }).sort().pop();
+                // v110 : tri NUMÉRIQUE (avant : tri alphabétique, « v92 » passait devant « v109 »).
+                var num = function (k) { return (String(k).match(/\d+/g) || []).map(Number); };
+                var cmp = function (a, b) { var x = num(a), y = num(b); for (var i = 0; i < Math.max(x.length, y.length); i++) { var d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+                var v = (keys || []).filter(function (k) { return /^asufor-(cache-)?v/.test(k); }).sort(cmp).pop();
                 if (v) version = v.replace(/^asufor-(cache-)?/, '');
             }, function () {});
         } catch (_) {}

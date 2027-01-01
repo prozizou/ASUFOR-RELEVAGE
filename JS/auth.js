@@ -253,7 +253,7 @@ export function enterApp(name, zone) {
 
     createPwaBanner();
     const siege = localStorage.getItem('agent_siege');
-    console.log(`🚀 ASUFOR ${siege || 'Relevage'} v${APP_VERSION} démarrée`);
+    console.log(`🚀 Sat-eau Agent ${siege || ''} v${APP_VERSION} démarrée`);
 }
 
 export function confirmLogout() {

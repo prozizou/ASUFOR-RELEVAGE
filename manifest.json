@@ -1,7 +1,7 @@
 {
-  "name": "ASUFOR Relevé",
-  "short_name": "ASUFOR",
-  "description": "Application de relevé intelligent des compteurs d'eau pour les sites ASUFOR",
+  "name": "Sat-eau Agent",
+  "short_name": "Sat-eau Agent",
+  "description": "Sat-eau Agent : relevé des compteurs d'eau par les agents de terrain",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0A0A0C",
@@ -9,16 +9,34 @@
   "orientation": "portrait",
   "icons": [
     {
+      "src": "icons/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

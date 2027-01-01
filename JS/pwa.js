@@ -19,7 +19,7 @@ export function createPwaBanner() {
             <div style="display: flex; align-items: center; gap: 10px;">
                 <div style="background: var(--accent); color: var(--accent-ink); width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">${icon('droplet', { size: 19 })}</div>
                 <div>
-                    <strong style="display: block; font-size: 14px; color: white;">ASUFOR App v${APP_VERSION}</strong>
+                    <strong style="display: block; font-size: 14px; color: white;">Sat-eau Agent v${APP_VERSION}</strong>
                     <span style="font-size: 11px; opacity: 0.7; color: white;">Installer pour accès hors ligne</span>
                 </div>
             </div>

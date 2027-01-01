@@ -95,9 +95,9 @@ export async function shareReport() {
     const date = new Date().toLocaleDateString('fr-FR');
     const agent = localStorage.getItem('agent_name') || 'Agent';
     const siege = localStorage.getItem('agent_siege');
-    const siteLabel = siege ? `ASUFOR ${siege}` : 'ASUFOR';
+    const siteLabel = siege ? `Sat-eau ${siege}` : 'Sat-eau';
 
-    const reportText = `RAPPORT ${siteLabel.toUpperCase()}\nDate : ${date}\nAgent : ${agent}\nZone : ${localStorage.getItem('agent_zone') || 'N/A'}\n\nProgression : ${done}/${total} clients (${pct}%)\nRestants : ${remaining}\nVolume : ${volume.toFixed(1)} m³\nMontant facturé : ${recette.toLocaleString('fr-FR')} FCFA\nAnomalies : ${anomalies}\n\nGénéré par ${siteLabel} v${APP_VERSION}`;
+    const reportText = `RAPPORT ${siteLabel.toUpperCase()}\nDate : ${date}\nAgent : ${agent}\nZone : ${localStorage.getItem('agent_zone') || 'N/A'}\n\nProgression : ${done}/${total} clients (${pct}%)\nRestants : ${remaining}\nVolume : ${volume.toFixed(1)} m³\nMontant facturé : ${recette.toLocaleString('fr-FR')} FCFA\nAnomalies : ${anomalies}\n\nGénéré par Sat-eau Agent v${APP_VERSION}`;
 
     if (navigator.share) {
         try {

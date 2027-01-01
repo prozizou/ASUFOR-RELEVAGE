@@ -32,8 +32,8 @@ export function updateOnlineStatus() {
     
     // Mettre à jour le titre de la page
     const siege = localStorage.getItem('agent_siege');
-    const label = siege ? `ASUFOR ${siege}` : 'ASUFOR';
-    document.title = navigator.onLine ? `💧 ${label}` : '📴 ASUFOR (Hors ligne)';
+    const label = siege ? `Sat-eau Agent · ${siege}` : 'Sat-eau Agent';
+    document.title = navigator.onLine ? `💧 ${label}` : '📴 Sat-eau Agent (Hors ligne)';
 }
 
 export function openModal(html) {

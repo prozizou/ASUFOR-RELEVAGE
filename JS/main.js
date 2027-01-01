@@ -15,7 +15,7 @@ import { createPwaBanner } from './pwa.js';
 
 // ==================== INITIALISATION DE L'APP ====================
 async function initializeApp() {
-    console.log(`🚀 Initialisation ASUFOR Relevage v${APP_VERSION} (Modulaire)`);
+    console.log(`🚀 Initialisation Sat-eau Agent v${APP_VERSION} (Modulaire)`);
 
     renderFilterTabs();
 

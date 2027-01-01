@@ -18,7 +18,7 @@
 //    package.json puis `npm run sync-version`) pour changer CACHE_NAME. Sinon les téléphones
 //    gardent l'ancienne version (cache d'abord).
 
-const CACHE_NAME = 'asufor-v13.12.4';
+const CACHE_NAME = 'asufor-v13.13.0';
 const SDK_CACHE = 'asufor-firebase-sdk';
 
 const APP_SHELL = [

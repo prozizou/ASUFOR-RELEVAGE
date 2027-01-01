@@ -1,7 +1,7 @@
 {
-  "name": "ASUFOR Relevé",
-  "short_name": "ASUFOR",
-  "description": "Application de relevé intelligent des compteurs d'eau pour les sites ASUFOR",
+  "name": "Sat-eau Agent",
+  "short_name": "Sat-eau Agent",
+  "description": "Sat-eau Agent : relevé des compteurs d'eau par les agents de terrain",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0A0A0C",

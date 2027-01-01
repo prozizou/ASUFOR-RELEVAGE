@@ -18,7 +18,7 @@
 //    package.json puis `npm run sync-version`) pour changer CACHE_NAME. Sinon les téléphones
 //    gardent l'ancienne version (cache d'abord).
 
-const CACHE_NAME = 'asufor-v13.12.3';
+const CACHE_NAME = 'asufor-v13.12.4';
 const SDK_CACHE = 'asufor-firebase-sdk';
 
 const APP_SHELL = [
@@ -46,7 +46,11 @@ const APP_SHELL = [
   'JS/reports.js',
   'JS/pwa.js',
   'icons/icon-192.png',
-  'icons/icon-512.png'
+  'icons/icon-512.png',
+  'icons/maskable-192.png',
+  'icons/maskable-512.png',
+  'icons/apple-touch-icon.png',
+  'icons/favicon-32.png'
 ];
 
 const SCOPE = self.registration.scope;
